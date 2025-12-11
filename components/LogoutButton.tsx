@@ -2,15 +2,27 @@
 
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { signOut } from "@/lib/actions/auth.action";
 
 const LogoutButton = () => {
   const router = useRouter();
 
   const handleLogout = async () => {
-    await signOut();
-    router.push("/sign-in");
-    router.refresh();
+    try {
+      const response = await fetch("/api/auth/signout", {
+        method: "POST",
+      });
+
+      if (response.ok) {
+        // Clear localStorage
+        localStorage.removeItem("sessionToken");
+        localStorage.removeItem("userData");
+        
+        router.push("/sign-in");
+        router.refresh();
+      }
+    } catch (error) {
+      console.error("Error signing out:", error);
+    }
   };
 
   return (

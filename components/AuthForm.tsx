@@ -46,21 +46,26 @@ const AuthForm = ({ type }: { type: FormType }) => {
       if (type === "sign-up") {
         const { name, email, password } = data;
 
-        const userCredential = await createUserWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
-
-        const result = await signUp({
-          uid: userCredential.user.uid,
-          name: name!,
-          email,
-          password,
+        const response = await fetch("/api/auth/signup", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            password,
+          }),
+          credentials: "include", // Include cookies in the request
         });
 
+        const result = await response.json();
+        console.log("Sign-up response:", result);
+        console.log("Response headers:", response.headers);
+        console.log("Response status:", response.status);
+
         if (!result.success) {
-          toast.error(result.message);
+          toast.error(result.error || "Failed to create account");
           return;
         }
 
@@ -69,25 +74,37 @@ const AuthForm = ({ type }: { type: FormType }) => {
       } else {
         const { email, password } = data;
 
-        const userCredential = await signInWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
+        const response = await fetch("/api/auth/signin", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email,
+            password,
+          }),
+          credentials: "include", // Include cookies in the request
+        });
 
-        const idToken = await userCredential.user.getIdToken();
-        if (!idToken) {
-          toast.error("Sign in Failed. Please try again.");
+        const result = await response.json();
+        console.log("Sign-in response:", result);
+        console.log("Response headers:", response.headers);
+        console.log("Response status:", response.status);
+
+        if (!result.success) {
+          toast.error(result.error || "Failed to sign in");
           return;
         }
 
-        await signIn({
-          email,
-          idToken,
-        });
+        // Store session token in localStorage as fallback
+        if (result.sessionToken) {
+          localStorage.setItem("sessionToken", result.sessionToken);
+          localStorage.setItem("userData", JSON.stringify(result.user));
+        }
 
-        toast.success("Signed in successfully.");
-        router.push("/");
+        toast.success("Signed in successfully!");
+        router.push("/interview");
+        router.refresh();
       }
     } catch (error) {
       console.log(error);

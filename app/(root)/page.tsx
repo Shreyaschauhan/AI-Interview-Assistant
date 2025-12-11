@@ -2,30 +2,8 @@ import Link from "next/link";
 import Image from "next/image";
 
 import { Button } from "@/components/ui/button";
-import InterviewCard from "@/components/InterviewCard";
 
-import { getCurrentUser } from "@/lib/actions/auth.action";
-import {
-  getInterviewsByUserId,
-  getLatestInterviews,
-} from "@/lib/actions/general.action";
-
-async function Home() {
-  const user = await getCurrentUser();
-  
-  console.log("Current user:", user);
-
-  const [userInterviews, allInterview] = await Promise.all([
-    getInterviewsByUserId(user?.id!),
-    getLatestInterviews({ userId: user?.id! }),
-  ]);
-
-  console.log("User interviews:", userInterviews);
-  console.log("All interviews:", allInterview);
-
-  const hasPastInterviews = userInterviews?.length! > 0;
-  const hasUpcomingInterviews = allInterview?.length! > 0;
-
+export default function Home() {
   return (
     <>
       <section className="card-cta">
@@ -50,50 +28,52 @@ async function Home() {
       </section>
 
       <section className="flex flex-col gap-6 mt-8">
-        <h2>Your Interviews</h2>
+        <h2>Welcome to InterviewPro</h2>
+        <p className="text-lg text-gray-600">
+          Sign in to start practicing with AI-powered interviews.
+        </p>
 
-        <div className="interviews-section">
-          {hasPastInterviews ? (
-            userInterviews?.map((interview) => (
-              <InterviewCard
-                key={interview.id}
-                userId={user?.id}
-                interviewId={interview.id}
-                role={interview.role}
-                type={interview.type}
-                techstack={interview.techstack}
-                createdAt={interview.createdAt}
-              />
-            ))
-          ) : (
-            <p>You haven&apos;t taken any interviews yet</p>
-          )}
+        <div className="card-border p-6 text-center">
+          <h3 className="text-xl font-semibold mb-4">Get Started</h3>
+          <p className="text-gray-600 mb-4">
+            Create an account or sign in to start practicing with our AI interviewer.
+          </p>
+          <div className="flex gap-4 justify-center">
+            <Button asChild>
+              <Link href="/sign-up">Sign Up</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/sign-in">Sign In</Link>
+            </Button>
+          </div>
         </div>
       </section>
 
       <section className="flex flex-col gap-6 mt-8">
-        <h2>Take Interviews</h2>
-
-        <div className="interviews-section">
-          {hasUpcomingInterviews ? (
-            allInterview?.map((interview) => (
-              <InterviewCard
-                key={interview.id}
-                userId={user?.id}
-                interviewId={interview.id}
-                role={interview.role}
-                type={interview.type}
-                techstack={interview.techstack}
-                createdAt={interview.createdAt}
-              />
-            ))
-          ) : (
-            <p>There are no interviews available</p>
-          )}
+        <h2>Features</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="card-border p-6">
+            <h3 className="text-xl font-semibold mb-4">AI-Powered Interviews</h3>
+            <p className="text-gray-600">
+              Practice with intelligent AI that adapts to your responses and provides real-time feedback.
+            </p>
+          </div>
+          
+          <div className="card-border p-6">
+            <h3 className="text-xl font-semibold mb-4">Multiple Question Types</h3>
+            <p className="text-gray-600">
+              Technical, behavioral, and situational questions tailored to your role and experience level.
+            </p>
+          </div>
+          
+          <div className="card-border p-6">
+            <h3 className="text-xl font-semibold mb-4">Detailed Feedback</h3>
+            <p className="text-gray-600">
+              Get comprehensive feedback on your performance with actionable insights for improvement.
+            </p>
+          </div>
         </div>
       </section>
     </>
   );
 }
-
-export default Home;

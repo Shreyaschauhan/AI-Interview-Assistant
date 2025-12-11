@@ -1,9 +1,28 @@
 import { interviewCovers, mappings } from "@/constants";
-import { clsx, type ClassValue } from "clsx";
+import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
+}
+
+// Client-side function to get user from localStorage
+export function getCurrentUserFromStorage(): any {
+  if (typeof window === "undefined") return null;
+  
+  try {
+    const userData = localStorage.getItem("userData");
+    const sessionToken = localStorage.getItem("sessionToken");
+    
+    if (!userData || !sessionToken) {
+      return null;
+    }
+    
+    return JSON.parse(userData);
+  } catch (error) {
+    console.error("Error parsing user data from localStorage:", error);
+    return null;
+  }
 }
 
 const techIconBaseURL = "https://cdn.jsdelivr.net/gh/devicons/devicon/icons";
